@@ -1,0 +1,57 @@
+# Fairness Degradation Study Configuration
+# Paper: "When Fairness Fails: Class Equity Degradation in Deployed Aerial Detectors"
+# Authors: Luca Mascarenhas Plaster, Aldo Diaz Salazar
+
+dataset:
+  name: visdrone
+  root: ./data/visdrone
+  train_split: 0.8
+  val_split: 0.1
+  test_split: 0.1
+  # VisDrone classes (0-9): pedestrian, people, bicycle, car, van, truck, tricycle, awning-tricycle, bus, motor
+  # Minority classes: awning-tricycle (7), bicycle (2), tricycle (6)
+  # Majority classes: car (3), pedestrian (0)
+  minority_classes: [7, 2, 6]  # awning-tricycle, bicycle, tricycle
+  majority_classes: [3, 0]     # car, pedestrian
+
+model:
+  name: yolov8s
+  pretrained: true
+  img_size: 640
+  num_classes: 10
+
+training:
+  epochs_baseline: 100
+  epochs_finetune: 20
+  batch_size: 16
+  lr: 0.01
+  weight_decay: 0.0005
+  seeds: [42, 123, 456, 789, 1024]
+  patience: 10
+  warmup_epochs: 3
+
+degradation:
+  types: [fog, low_light]
+  severity: 3  # 1-5 scale (ImageNet-C standard)
+  # Fog parameters (Atmospheric Scattering Model)
+  fog_beta_range: [0.5, 2.0]  # extinction coefficient range per severity
+  fog_A: 0.8  # atmospheric light
+  # Low-light parameters
+  brightness_factor_range: [0.1, 0.5]  # brightness reduction per severity
+
+adaptation:
+  few_shot_samples: 100
+  bn_momentum: 0.1
+  loss_reweight_alpha: 0.5  # weight for TPR-based reweighting
+  tpr_target: 0.85
+  max_weight_ratio: 10.0  # max class weight ratio
+
+fairness:
+  epsilon_tpr: 0.05  # max TPR disparity threshold
+  epsilon_demo: 0.10  # demographic parity threshold
+  monitor_interval: 5  # epochs between fairness checks
+
+output:
+  results_dir: ./results
+  checkpoints_dir: ./checkpoints
+  logs_dir: ./logs

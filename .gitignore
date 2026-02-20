@@ -1,0 +1,15 @@
+# Local/IDE
+.abacus.donotdelete
+.idea/
+.vscode/
+*.pyc
+__pycache__/
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Python
+venv/
+.env
+*.log
